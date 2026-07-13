@@ -1,0 +1,33 @@
+{
+  "name": "falacidadao-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workspace demonstrativo do Fala Cidadao com auditoria local do prototipo.",
+  "scripts": {
+    "api": "node apps/api/src/server.js",
+    "api:pg": "set DATABASE_URL=postgres://falacidadao:falacidadao_local_password@localhost:5433/falacidadao&& node apps/api/src/server.js",
+    "backup:db": "node apps/api/scripts/backup-postgres.js",
+    "deploy:check": "node apps/api/scripts/production-readiness.js",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "node apps/api/scripts/migrate-postgres-docker.js",
+    "offline:start": "node tests/offline-start.js",
+    "offline:test": "node tests/offline-readiness.js",
+    "test:db": "node tests/postgres-readiness.js",
+    "test": "node tests/audit-local.js && node tests/api-smoke.js",
+    "test:prototype": "node tests/audit-local.js",
+    "test:api": "node tests/api-smoke.js",
+    "test:api:pg": "set DATABASE_URL=postgres://falacidadao:falacidadao_local_password@localhost:5433/falacidadao&& node tests/api-postgres-smoke.js",
+    "test:permissions": "set DATABASE_URL=postgres://falacidadao:falacidadao_local_password@localhost:5433/falacidadao&& node tests/api-permissions-smoke.js",
+    "test:reports": "set DATABASE_URL=postgres://falacidadao:falacidadao_local_password@localhost:5433/falacidadao&& node tests/api-reports-smoke.js",
+    "test:attachments": "set DATABASE_URL=postgres://falacidadao:falacidadao_local_password@localhost:5433/falacidadao&& node tests/api-attachments-smoke.js",
+    "test:storage": "node tests/storage-config-smoke.js",
+    "test:email": "set DATABASE_URL=postgres://falacidadao:falacidadao_local_password@localhost:5433/falacidadao&& node tests/email-smtp-smoke.js",
+    "test:ops": "node tests/ops-config-smoke.js",
+    "test:deploy": "node tests/deploy-readiness-smoke.js",
+    "test:frontend": "set DATABASE_URL=postgres://falacidadao:falacidadao_local_password@localhost:5433/falacidadao&& node tests/frontend-api-flow-smoke.js",
+    "test:mobile:release": "node tests/mobile-release-readiness.js",
+    "test:store": "node tests/store-submission-readiness.js",
+    "start": "node tests/static-server.js"
+  }
+}

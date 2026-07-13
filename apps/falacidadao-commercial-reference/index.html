@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fala Cidadao - Jornal de Uberaba</title>
+  <link rel="stylesheet" href="./styles.css?v=20260713-erp-article-publication" />
+    <script src="./runtime-config.js"></script>
+  </head>
+  <body>
+    <div id="splash-screen" class="splash-screen">
+      <div class="splash-card">
+        <img src="./assets/falacidadao.png" alt="Fala Cidadao" />
+        <strong>FALACIDADAO</strong>
+        <span>Canal Oficial de Comunicacao entre o Cidadao e o Jornal de Uberaba</span>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div>
+        <strong>Fala Cidadao</strong>
+        <span>Jornal de Uberaba</span>
+      </div>
+      <button data-view="citizen" class="active">App cidadao</button>
+      <button data-view="lgpd">LGPD e preferencias</button>
+      <button data-view="about">Sobre o sistema</button>
+    </aside>
+
+    <main>
+      <nav id="admin-sidebar" class="admin-sidebar hidden" aria-label="Menu administrativo">
+        <div class="admin-sidebar-brand">
+          <img src="./assets/falacidadao.png" alt="Fala Cidadao" />
+          <span>Painel administrativo</span>
+        </div>
+        <button type="button" data-admin-view-target="dashboard">Dashboard</button>
+        <button type="button" data-admin-view-target="erp">ERP de denuncias</button>
+        <button type="button" data-admin-view-target="ads">Gestao de anuncios</button>
+        <button type="button" data-admin-view-target="admin-users">Cadastrar usuarios</button>
+        <button type="button" data-admin-view-target="admin-permissions">Permissoes de acesso</button>
+        <button type="button" id="admin-logout-button" class="secondary">Sair</button>
+      </nav>
+
+      <section id="citizen" class="view active">
+        <header class="page-header">
+          <h1>Conecte</h1>
+          <p>Acesse o Fala Cidadao, o Jornal de Uberaba e o Instagram oficial.</p>
+        </header>
+
+        <article class="citizen-access">
+          <h2>Conecte</h2>
+          <p class="official-email">
+            E-mail oficial do sistema: <strong>falacidadao@jornaldeuberaba.com.br</strong>
+          </p>
+          <p class="official-download">
+            Pagina oficial para download:
+            <a href="https://www.jornaldeuberaba.com.br/pagina/26/falacidadao" target="_blank" rel="noopener">
+              jornaldeuberaba.com.br/pagina/26/falacidadao
+            </a>
+          </p>
+          <div class="access-actions">
+            <button class="access-button logo-only-button" type="button" data-view-target="citizen-login" aria-label="Acessar Fala Cidadao">
+              <img src="./assets/falacidadao.png" alt="Fala Cidadao" />
+            </button>
+            <a class="brand-link ju-link logo-only-link" href="https://www.jornaldeuberaba.com.br/pagina/26/falacidadao" target="_blank" rel="noopener" aria-label="Acessar pagina oficial do Fala Cidadao no Jornal de Uberaba">
+              <img class="ju-logo-button" src="./assets/jornal-de-uberaba-logo.jpg" alt="Jornal de Uberaba" />
+            </a>
+            <a class="brand-link instagram-link logo-only-link" href="https://www.instagram.com/jornaldeuberabaoficial/" target="_blank" rel="noopener" aria-label="Acessar Instagram do Jornal de Uberaba">
+              <span class="instagram-logo" aria-hidden="true">IG</span>
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <section id="citizen-login" class="view">
+        <header class="page-header">
+          <h1>Entrar no Fala Cidadao</h1>
+          <p>Para registrar ou acompanhar uma denuncia, informe seu login e senha.</p>
+        </header>
+
+        <div class="citizen-auth-layout">
+          <article class="auth-panel">
+            <h2>Login do cidadao</h2>
+            <form id="citizen-login-form" class="stack-form">
+              <input name="email" type="email" placeholder="E-mail cadastrado" required />
+              <input name="password" type="password" placeholder="Senha" required />
+              <button type="submit">Entrar e acessar Fala Cidadao</button>
+            </form>
+            <p class="demo-code-note">Demonstracao: cidadao@exemplo.com / 1234</p>
+          </article>
+
+          <article class="auth-panel first-access-panel">
+            <h2>Primeiro acesso</h2>
+            <p>Se ainda nao possui login, faca seu cadastro antes de enviar uma denuncia.</p>
+            <button type="button" class="secondary" data-view-target="onboarding">Cadastrar novo acesso</button>
+          </article>
+        </div>
+      </section>
+
+      <section id="citizen-dashboard" class="view">
+        <header class="page-header">
+          <h1>Painel do cidadao</h1>
+          <p>Acompanhe suas denuncias e registre uma nova solicitacao quando necessario.</p>
+        </header>
+
+        <article class="citizen-dashboard-actions">
+          <button type="button" data-view-target="report-form">Fazer nova denuncia</button>
+        </article>
+
+        <article class="report-panel">
+          <h2>Denuncias ja efetivadas</h2>
+          <div id="citizen-dashboard-empty" class="empty-state hidden">
+            Nenhuma denuncia registrada neste cadastro.
+          </div>
+          <div id="citizen-dashboard-list" class="citizen-dashboard-list"></div>
+        </article>
+      </section>
+
+      <section id="report-detail" class="view">
+        <header class="page-header">
+          <h1>Acompanhamento da denuncia</h1>
+          <p>Consulta da denuncia ja realizada pelo cidadao.</p>
+        </header>
+
+        <article class="report-panel">
+          <dl class="report-detail-list">
+            <div>
+              <dt>Protocolo</dt>
+              <dd id="detail-protocol">#FC-2026-0001</dd>
+            </div>
+            <div>
+              <dt>Categoria</dt>
+              <dd id="detail-category">Iluminacao publica</dd>
+            </div>
+            <div>
+              <dt>Denuncia</dt>
+              <dd id="detail-report-text">Poste apagado na Rua Artur Machado.</dd>
+            </div>
+            <div>
+              <dt>Situacao</dt>
+              <dd id="detail-status">Aguardando resposta</dd>
+            </div>
+            <div>
+              <dt>Resposta do Falacidadao</dt>
+              <dd id="detail-answer">Denuncia recebida pelo Fala Cidadao.</dd>
+            </div>
+          </dl>
+          <article class="citizen-status-flow">
+            <h2>Fluxo do acompanhamento</h2>
+            <div id="citizen-status-steps" class="status-step-list"></div>
+          </article>
+          <article id="citizen-followup-actions" class="citizen-followup-actions hidden">
+            <h2>Acoes do cidadao</h2>
+            <p>Quando houver resposta do Falacidadao, voce pode finalizar o acompanhamento ou enviar nova mensagem.</p>
+            <div>
+              <button id="citizen-finish-report-button" type="button">Finalizar acompanhamento</button>
+              <button id="citizen-answer-report-button" type="button" class="secondary">Responder ao Falacidadao</button>
+            </div>
+          </article>
+          <form id="citizen-reply-form" class="citizen-reply-form">
+            <h2>Enviar o Falacidadao</h2>
+            <p>
+              Use este campo para complementar informacoes ou responder ao Falacidadao sobre esta denuncia.
+            </p>
+            <label>
+              Mensagem ao Falacidadao
+              <textarea id="citizen-reply-text" placeholder="Digite sua mensagem ou informacao complementar"></textarea>
+            </label>
+            <button type="submit">Enviar ao Falacidadao</button>
+          </form>
+          <article class="citizen-reply-log">
+            <h2>Historico da interacao</h2>
+            <div id="citizen-reply-list">Nenhuma resposta enviada ainda.</div>
+          </article>
+          <button type="button" data-view-target="citizen-dashboard">Voltar para o painel do cidadao</button>
+        </article>
+      </section>
+
+      <section id="users" class="view">
+        <article class="admin-login-card">
+          <img src="./assets/falacidadao.png" alt="Fala Cidadao" />
+          <form id="admin-login-form" class="stack-form">
+            <input name="email" type="email" placeholder="Login / e-mail" required />
+            <input name="password" type="password" placeholder="Senha" required />
+            <button type="submit">Acessar</button>
+          </form>
+          <button type="button" class="link-button" data-view-target="password-recovery">Esqueci minha senha</button>
+        </article>
+      </section>
+
+      <section id="password-recovery" class="view">
+        <header class="page-header">
+          <h1>Alterar senha</h1>
+          <p>Recuperacao demonstrativa para usuario que esqueceu a senha.</p>
+        </header>
+
+        <article class="report-panel">
+          <form id="password-recovery-form" class="stack-form">
+            <input name="email" type="email" placeholder="Informe o e-mail cadastrado" required />
+            <input name="newPassword" type="password" placeholder="Nova senha" required />
+            <input name="confirmNewPassword" type="password" placeholder="Confirmar nova senha" required />
+            <button type="submit">Alterar senha</button>
+          </form>
+          <button type="button" class="secondary" data-view-target="users">Voltar para Usuarios/Login</button>
+        </article>
+      </section>
+
+      <section id="admin-users" class="view">
+        <header class="page-header">
+          <h1>Usuarios administrativos</h1>
+          <p>Cadastro e controle de usuarios internos do Fala Cidadao.</p>
+        </header>
+
+        <div class="users-layout">
+          <article class="auth-panel">
+            <h2>Cadastrar usuario</h2>
+            <form id="admin-user-form" class="stack-form">
+              <input name="name" placeholder="Nome completo" required />
+              <input name="email" type="email" placeholder="E-mail institucional" required />
+              <input name="department" placeholder="Setor" required />
+              <select name="userType" required>
+                <option value="">Tipo de usuario</option>
+                <option>Administrativo</option>
+                <option>Colaborador</option>
+              </select>
+              <select name="profile" required>
+                <option value="">Permissao de acesso</option>
+                <option>Jornalismo</option>
+                <option>Comercial</option>
+                <option>Administrador</option>
+              </select>
+              <select name="status" required>
+                <option>Ativo</option>
+                <option>Bloqueado</option>
+              </select>
+              <input name="password" type="password" placeholder="Senha" required />
+              <input name="confirmPassword" type="password" placeholder="Confirmar senha" required />
+              <button type="submit">Cadastrar usuario</button>
+            </form>
+          </article>
+
+          <article class="users-table-panel">
+            <h2>Controle de usuarios</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Tipo</th>
+                  <th>Setor</th>
+                  <th>Permissao</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-table"></tbody>
+            </table>
+          </article>
+        </div>
+      </section>
+
+      <section id="admin-permissions" class="view">
+        <header class="page-header">
+          <h1>Permissoes de acesso</h1>
+          <p>Perfis administrativos disponiveis para operacao do aplicativo.</p>
+        </header>
+
+        <article class="permission-panel">
+          <div>
+            <strong>Jornalismo</strong>
+            <span>Trata denuncias, respostas ao cidadao, apuracao e pautas jornalisticas.</span>
+          </div>
+          <div>
+            <strong>Comercial</strong>
+            <span>Gerencia clientes anunciantes, campanhas, banners, cliques e impressoes.</span>
+          </div>
+          <div>
+            <strong>Administrador</strong>
+            <span>Possui acesso total ao ERP, usuarios, permissoes, dashboard e configuracoes.</span>
+          </div>
+        </article>
+      </section>
+
+      <section id="erp" class="view">
+        <header class="page-header erp-header">
+          <div>
+            <h1>ERP Jornal de Uberaba</h1>
+            <p>Gestao interna para acompanhar, responder, encaminhar e publicar denuncias do Fala Cidadao.</p>
+          </div>
+          <img src="./assets/jornal-de-uberaba-logo.jpg" alt="Jornal de Uberaba" />
+        </header>
+
+        <div class="erp-metrics">
+          <article>
+            <span>Total recebido</span>
+            <strong>1.298</strong>
+          </article>
+          <article>
+            <span>Aguardando resposta</span>
+            <strong>143</strong>
+          </article>
+          <article>
+            <span>Encaminhadas</span>
+            <strong>388</strong>
+          </article>
+          <article>
+            <span>Viraram reportagem</span>
+            <strong>52</strong>
+          </article>
+        </div>
+
+        <div class="erp-layout">
+          <article class="erp-list-panel">
+            <div class="erp-toolbar">
+              <label>
+                Buscar
+                <input id="erp-search" placeholder="Protocolo, bairro, usuario ou categoria" />
+              </label>
+              <button type="button" class="secondary" id="erp-clear-filters">Limpar filtros</button>
+            </div>
+
+            <div class="erp-filter-tabs" aria-label="Filtros do ERP">
+              <button type="button" data-erp-filter-mode="new">Denuncias novas <span>▼</span></button>
+              <button type="button" data-erp-filter-mode="status">Status <span>▼</span></button>
+              <button type="button" data-erp-filter-mode="user">Usuarios <span>▼</span></button>
+              <button type="button" data-erp-filter-mode="neighborhood">Bairros <span>▼</span></button>
+              <button type="button" data-erp-filter-mode="category">Categorias <span>▼</span></button>
+              <button type="button" data-erp-filter-mode="date">Data <span>▼</span></button>
+            </div>
+            <div id="erp-filter-options" class="erp-status-buttons" aria-label="Filtrar demandas do ERP"></div>
+            <div id="erp-date-filter" class="erp-date-filter hidden">
+              <label>
+                Data inicial
+                <input id="erp-date-from" type="date" />
+              </label>
+              <label>
+                Data final
+                <input id="erp-date-to" type="date" />
+              </label>
+            </div>
+            <button type="button" id="erp-apply-filters" class="erp-apply-filters">OK</button>
+            <div id="erp-active-filters" class="erp-active-filters"></div>
+
+            <table class="erp-table">
+              <thead>
+                <tr>
+                  <th>Protocolo</th>
+                  <th>Usuario</th>
+                  <th>Bairro</th>
+                  <th>Categoria</th>
+                  <th>Status</th>
+                  <th>Responsavel</th>
+                  <th>Acoes</th>
+                </tr>
+              </thead>
+              <tbody id="erp-reports-table"></tbody>
+            </table>
+            <div class="erp-pagination">
+              <span id="erp-pagination-info">Demandas 0-0 de 0</span>
+              <div id="erp-page-buttons" class="erp-page-buttons" aria-label="Paginas de demandas"></div>
+            </div>
+          </article>
+
+          <article class="erp-detail-panel">
+            <div class="erp-detail-title">
+              <h2>Atendimento da denuncia</h2>
+              <div class="erp-detail-actions">
+                <button type="button" id="erp-email-report-button" class="secondary">Enviar e-mail</button>
+                <button type="button" id="erp-generate-article-button" class="secondary">Gerar materia</button>
+                <button type="button" id="erp-publish-article-button" class="secondary">Publicar materia</button>
+                <button type="button" id="erp-print-report-button" class="secondary">Imprimir</button>
+              </div>
+            </div>
+            <dl class="report-detail-list">
+              <div>
+                <dt>Protocolo</dt>
+                <dd id="erp-detail-protocol">Selecione uma denuncia</dd>
+              </div>
+              <div>
+                <dt>Identidade</dt>
+                <dd id="erp-detail-identity">-</dd>
+              </div>
+              <div>
+                <dt>Denuncia</dt>
+                <dd id="erp-detail-content">Nenhuma denuncia selecionada.</dd>
+              </div>
+              <div>
+                <dt>Resposta ao cidadao</dt>
+                <dd id="erp-detail-answer">A resposta aparecerá aqui.</dd>
+              </div>
+              <div>
+                <dt>Situacao</dt>
+                <dd id="erp-detail-status">-</dd>
+              </div>
+              <div>
+                <dt>Orgao acionado</dt>
+                <dd id="erp-detail-agency">-</dd>
+              </div>
+            </dl>
+
+            <form id="erp-email-form" class="erp-email-form hidden">
+              <h3>Enviar e-mail institucional</h3>
+              <label>
+                Remetente
+                <input id="erp-email-from" type="email" value="falacidadao@jornaldeuberaba.com.br" readonly />
+              </label>
+              <label>
+                Destinatario
+                <input id="erp-email-to" type="email" placeholder="Informe o e-mail do destinatario" required />
+              </label>
+              <label>
+                Assunto
+                <input id="erp-email-subject" readonly />
+              </label>
+              <label>
+                Corpo do e-mail
+                <textarea id="erp-email-body" rows="9" required></textarea>
+              </label>
+              <div id="erp-email-attachments" class="erp-email-attachments">
+                Nenhum anexo selecionado.
+              </div>
+              <div class="erp-email-actions">
+                <button type="submit">Confirmar envio</button>
+                <button type="button" id="erp-email-cancel-button" class="secondary">Cancelar</button>
+              </div>
+            </form>
+
+            <article class="conversation-panel">
+              <h3>Materia gerada por IA</h3>
+              <div id="erp-ai-article" class="erp-ai-article">
+                Nenhuma materia gerada para esta denuncia.
+              </div>
+            </article>
+
+            <article class="conversation-panel">
+              <h3>Fotos e videos enviados</h3>
+              <div id="erp-attachments-list" class="erp-attachments-list">
+                Nenhum anexo carregado.
+              </div>
+            </article>
+
+            <article class="conversation-panel">
+              <h3>Conversa da denuncia</h3>
+              <div id="erp-conversation-list" class="conversation-list">
+                Nenhuma conversa carregada.
+              </div>
+            </article>
+
+            <form id="erp-action-form" class="erp-action-form">
+              <h3>Dar resposta ao cidadao e continuar conversa</h3>
+              <label>
+                Alterar status
+                <select id="erp-action-status">
+                  <option>Aguardando resposta</option>
+                  <option>Aguardando JU</option>
+                  <option>Encaminhada</option>
+                  <option>Em apuracao</option>
+                  <option>Resolvida</option>
+                  <option>Virou reportagem</option>
+                </select>
+              </label>
+              <label>
+                Resposta da denuncia
+                <textarea id="erp-action-answer" placeholder="Digite a resposta ou continuidade da conversa com o cidadao"></textarea>
+              </label>
+              <button type="submit">Enviar resposta / continuidade</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <section id="report-form" class="view">
+        <header class="page-header">
+          <h1>Fazer denuncia</h1>
+          <p>As denuncias sao encaminhadas para falacidadao@jornaldeuberaba.com.br.</p>
+        </header>
+
+        <article class="report-panel">
+          <label>
+            Categoria
+            <select id="report-category-select">
+              <option value="">Selecione a categoria</option>
+              <option>Buraco na Via</option>
+              <option>Iluminação Pública</option>
+              <option>Limpeza Urbana</option>
+              <option>Maus-Tratos e Abandono de Animais</option>
+              <option>Meio Ambiente</option>
+              <option>Perturbação do Sossego</option>
+              <option>Relações de Consumo</option>
+              <option>Saúde Pública</option>
+              <option>Segurança Pública</option>
+              <option>Serviços Públicos</option>
+              <option>Transporte Coletivo e Trânsito</option>
+              <option>Vigilância Sanitária</option>
+              <option>Violência Doméstica</option>
+              <option>Outros</option>
+            </select>
+          </label>
+          <label id="report-other-category-label" class="hidden">
+            Informe a categoria
+            <input id="report-other-category-input" maxlength="80" placeholder="Digite a categoria da denuncia" />
+          </label>
+          <label>
+            Bairro/local
+            <select id="report-neighborhood-select" required>
+              <option value="">Selecione o bairro ou local</option>
+            </select>
+          </label>
+          <label>
+            Descricao
+            <textarea id="report-description-text" placeholder="Descreva o ocorrido"></textarea>
+          </label>
+          <fieldset class="report-identity-choice">
+            <legend>Tipo da denuncia</legend>
+            <label>
+              <input type="radio" name="reportIdentity" value="anonymous" required />
+              Denuncia anonima
+            </label>
+            <label>
+              <input type="radio" name="reportIdentity" value="identified" required />
+              Denuncia identificada
+            </label>
+          </fieldset>
+          <fieldset class="media-upload-choice">
+            <legend>Fotos e videos</legend>
+            <label>
+              Enviar imagens, ate 5 arquivos
+              <input id="report-image-files" type="file" accept="image/*" multiple data-max-files="5" />
+            </label>
+            <label>
+              Enviar videos, ate 2 arquivos
+              <input id="report-video-files" type="file" accept="video/*" multiple data-max-files="2" />
+            </label>
+          </fieldset>
+          <div class="ad-slot" data-screen="new_report"></div>
+          <button type="button" id="send-report-button">Enviar denuncia</button>
+        </article>
+      </section>
+
+      <section id="onboarding" class="view">
+        <header class="page-header">
+          <h1>Cadastro</h1>
+          <p>Cadastro/Login com aceite obrigatorio dos termos e confirmacao por codigo enviado ao e-mail.</p>
+        </header>
+
+        <div class="onboarding-flow">
+          <article class="flow-step active-step">Cadastro/Login</article>
+          <button type="button" class="flow-step flow-link" data-view-target="citizen">Tela inicial</button>
+        </div>
+
+        <div class="onboarding-grid">
+          <article class="auth-panel">
+            <h2>Primeiro acesso</h2>
+            <form id="citizen-signup-form" class="stack-form">
+              <input name="name" placeholder="Nome completo" required />
+              <input name="birthDate" type="date" aria-label="Data de nascimento" required />
+              <input name="email" placeholder="E-mail" type="email" required />
+              <input name="whatsapp" placeholder="WhatsApp com verificacao" required />
+              <select id="citizen-signup-neighborhood" name="neighborhood" required>
+                <option value="">Bairro de residencia</option>
+              </select>
+              <input name="password" type="password" placeholder="Senha" required />
+              <input name="confirmPassword" type="password" placeholder="Confirmacao da senha" required />
+              <button type="submit">Enviar codigo para o e-mail</button>
+            </form>
+          </article>
+
+          <article class="email-confirmation-panel">
+            <h2>Confirmacao de e-mail</h2>
+            <form id="email-confirmation-form" class="email-code-box">
+              <span>Codigo enviado para o e-mail informado</span>
+              <p id="email-demo-code-note" class="demo-code-note hidden"></p>
+              <p id="email-code-timer" class="code-timer hidden"></p>
+              <div class="code-inputs" aria-label="Codigo de confirmacao de 4 numeros">
+                <input maxlength="1" inputmode="numeric" pattern="[0-9]" placeholder="0" data-code-input />
+                <input maxlength="1" inputmode="numeric" pattern="[0-9]" placeholder="0" data-code-input />
+                <input maxlength="1" inputmode="numeric" pattern="[0-9]" placeholder="0" data-code-input />
+                <input maxlength="1" inputmode="numeric" pattern="[0-9]" placeholder="0" data-code-input />
+              </div>
+              <label class="single-consent email-consent">
+                <input id="required-terms-consent" type="checkbox" required />
+                <span>
+                  Confirmo que li e aceito o Termo de Uso e a Politica de Privacidade.
+                  Autorizo, uma unica vez nesta tela de cadastro, o tratamento dos meus
+                  dados pessoais conforme a LGPD.
+                </span>
+              </label>
+              <a class="terms-link" href="./termo-uso-privacidade.html" target="_blank" rel="noopener">
+                Acessar Termo de Uso e Politica de Privacidade
+              </a>
+              <button type="submit">Validar termos e confirmar e-mail</button>
+              <button id="resend-email-code-button" type="button" class="secondary">Gerar outro codigo</button>
+            </form>
+            <ul>
+              <li>Envio de codigo numerico de 4 digitos para o e-mail cadastrado.</li>
+              <li>Validacao obrigatoria antes da ativacao da conta.</li>
+              <li>Cadastro pendente ate confirmacao correta do codigo.</li>
+              <li>Possibilidade de reenviar o codigo quando necessario.</li>
+            </ul>
+            <p class="demo-code-note">No modo offline/local, o codigo aparece nesta tela.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="signup-success" class="view">
+        <article class="success-screen">
+          <button type="button" class="back-button" data-view-target="onboarding" aria-label="Voltar para login">Voltar</button>
+          <div class="ju-thanks">
+            <img src="./assets/jornal-de-uberaba-icon.jpg" alt="Jornal de Uberaba" />
+            <strong>JU agradece</strong>
+          </div>
+          <h1>Cadastro realizado com sucesso. O Jornal de Uberaba agradece.</h1>
+          <p>Seu cadastro foi concluido. Agora faca login com seu e-mail e senha para acessar o Fala Cidadao.</p>
+          <button type="button" data-view-target="citizen-login">Ir para login</button>
+        </article>
+      </section>
+
+      <section id="ads" class="view">
+        <header class="page-header">
+          <h1>Painel de anuncios</h1>
+          <p>Publicidade geral para todo o site, com banners rotativos a cada 10 segundos e limite de 60 clientes.</p>
+        </header>
+
+        <article class="ad-positions-panel">
+          <h2>Cadastro de clientes</h2>
+          <p>Limite comercial: ate 60 clientes anunciantes ativos na plataforma.</p>
+          <form id="ad-client-form" class="form-grid">
+            <input name="clientName" placeholder="Nome do cliente/anunciante" required />
+            <input name="cnpj" placeholder="CNPJ" required />
+            <input name="phone" placeholder="Telefone" required />
+            <input name="contactName" placeholder="Contato" required />
+            <input name="legalRepresentative" placeholder="Representante legal" required />
+            <button type="submit">Cadastrar cliente</button>
+          </form>
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>CNPJ</th>
+                <th>Telefone</th>
+                <th>Contato</th>
+                <th>Representante legal</th>
+              </tr>
+            </thead>
+            <tbody id="ad-clients-table"></tbody>
+          </table>
+        </article>
+
+        <form id="ad-form" class="form-grid">
+          <select name="clientId" required>
+            <option value="">Selecione o cliente anunciante</option>
+          </select>
+          <input name="campaignTitle" placeholder="Titulo da campanha" required />
+          <label class="file-upload-field">
+            Imagem do banner rotativo
+            <input name="imageFile" type="file" accept="image/*" />
+            <span id="ad-size-hint">Tamanho recomendado: 1200 x 300 px.</span>
+          </label>
+          <input name="imageUrl" placeholder="URL da imagem, caso nao envie arquivo" />
+          <input name="destinationUrl" placeholder="Link de destino" />
+          <input name="startsAt" type="date" required />
+          <input name="endsAt" type="date" required />
+          <input type="hidden" name="screen" value="all_site" />
+          <select name="status" required>
+            <option value="active">Ativo</option>
+            <option value="paused">Pausado</option>
+            <option value="ended">Encerrado</option>
+          </select>
+          <button type="submit">Cadastrar banner rotativo</button>
+        </form>
+
+        <article class="ad-positions-panel">
+          <h2>Como os banners aparecem no sistema</h2>
+          <div class="ad-position-grid">
+            <div><strong>Publicidade geral</strong><span>Os banners ativos aparecem em todos os espacos comerciais do site.</span></div>
+            <div><strong>Rotacao automatica</strong><span>A troca de banner ocorre a cada 10 segundos.</span></div>
+            <div><strong>Limite comercial</strong><span>O cadastro fica limitado a 60 clientes anunciantes.</span></div>
+            <div><strong>Tamanho padrao</strong><span>1200 x 300 px, banner horizontal responsivo.</span></div>
+          </div>
+        </article>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Anunciante</th>
+              <th>Campanha</th>
+              <th>Exibicao</th>
+              <th>Periodo</th>
+              <th>Status</th>
+              <th>Impressoes</th>
+              <th>Cliques</th>
+              <th>Acoes</th>
+            </tr>
+          </thead>
+          <tbody id="ads-table"></tbody>
+        </table>
+      </section>
+
+      <section id="dashboard" class="view">
+        <header class="page-header">
+          <h1>Dashboard administrativo</h1>
+          <p>Indicadores operacionais, editoriais, comerciais e estrategicos.</p>
+        </header>
+
+        <div class="metric-grid" id="metric-grid"></div>
+
+        <div class="dashboard-grid">
+          <article>
+            <h2>Denuncias por mes</h2>
+            <div id="reports-by-month" class="bar-list"></div>
+          </article>
+          <article>
+            <h2>Denuncias por status</h2>
+            <div id="reports-by-status" class="bar-list"></div>
+          </article>
+          <article>
+            <h2>Publicidade</h2>
+            <div id="ads-ranking" class="bar-list"></div>
+          </article>
+          <article>
+            <h2>Usuarios que mais fazem denuncias</h2>
+            <div id="top-users-ranking" class="bar-list"></div>
+          </article>
+          <article>
+            <h2>Bairros com mais denuncias</h2>
+            <div id="top-neighborhoods-ranking" class="bar-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="lgpd" class="view">
+        <header class="page-header">
+          <h1>LGPD e preferencias</h1>
+          <p>Consulta e alteracao posterior das permissoes de comunicacao do cidadao.</p>
+        </header>
+
+        <article class="consent-panel">
+          <h2>Preferencias atuais</h2>
+          <p>
+            Os aceites obrigatorios de Termos de Uso e Politica de Privacidade permanecem
+            registrados para operacao do sistema. As permissoes opcionais abaixo podem ser
+            alteradas pelo cidadao a qualquer momento.
+          </p>
+          <form id="consent-form" class="consent-form">
+            <label>
+              <input name="allowEmailCommunications" type="checkbox" checked />
+              Receber comunicados por e-mail
+            </label>
+            <label>
+              <input name="allowWhatsappMessages" type="checkbox" checked />
+              Receber mensagens pelo WhatsApp
+            </label>
+            <label>
+              <input name="allowReportUpdates" type="checkbox" checked />
+              Receber informacoes sobre denuncias
+            </label>
+            <label>
+              <input name="allowCampaignsNewsInstitutional" type="checkbox" />
+              Receber campanhas, noticias e comunicados institucionais
+            </label>
+            <label>
+              <input name="allowOpinionSurveys" type="checkbox" />
+              Participar de pesquisas de opiniao
+            </label>
+            <label>
+              <input name="allowAppNotifications" type="checkbox" />
+              Receber notificacoes do aplicativo
+            </label>
+            <button type="submit">Salvar preferencias</button>
+          </form>
+          <div id="consent-audit-log" class="consent-audit-log">
+            Ultima alteracao: preferencias iniciais do prototipo.
+          </div>
+        </article>
+
+        <div class="integration-grid">
+          <article>WhatsApp Business API</article>
+          <article>E-mail marketing</article>
+          <article>Notificacoes push</article>
+          <article>SMS opcional</article>
+        </div>
+      </section>
+
+      <section id="about" class="view">
+        <header class="page-header">
+          <h1>Sobre o sistema</h1>
+          <p>Informacoes institucionais, legais e de suporte.</p>
+        </header>
+
+        <article class="about-panel">
+          <div class="about-logo-wrap">
+            <img class="about-logo" src="./assets/falacidadao.png" alt="Logomarca Fala Cidadao" />
+          </div>
+
+          <div class="about-title">
+            <h2>FALACIDADAO</h2>
+            <p>Canal Oficial de Comunicacao entre o Cidadao e o Jornal de Uberaba</p>
+          </div>
+
+          <dl class="about-details">
+            <div><dt>Nome do sistema</dt><dd>FALACIDADAO</dd></div>
+            <div><dt>Versao</dt><dd>1.0.0</dd></div>
+            <div><dt>Data da versao</dt><dd>01/07/2026</dd></div>
+            <div><dt>Cliente</dt><dd>Jornal de Uberaba</dd></div>
+            <div><dt>Produto</dt><dd>Produto integrante do Sistema Correio de Comunicacao</dd></div>
+            <div><dt>Contato de suporte</dt><dd>falacidadao@jornaldeuberaba.com.br</dd></div>
+            <div><dt>E-mail oficial para denuncias</dt><dd>falacidadao@jornaldeuberaba.com.br</dd></div>
+          </dl>
+
+          <div class="legal-actions">
+            <a href="#privacy-policy">Politica de Privacidade</a>
+            <a href="#terms-of-use">Termos de Uso</a>
+          </div>
+
+          <section id="privacy-policy" class="legal-text">
+            <h3>Politica de Privacidade</h3>
+            <p>
+              O FALACIDADAO trata dados pessoais de acordo com a LGPD, utilizando as
+              informacoes do cidadao para cadastro, acompanhamento de denuncias,
+              comunicacao autorizada, indicadores agregados e relacionamento com o
+              Jornal de Uberaba. O e-mail oficial do sistema, inclusive para
+              recebimento de denuncias, e falacidadao@jornaldeuberaba.com.br.
+            </p>
+          </section>
+
+          <section id="terms-of-use" class="legal-text">
+            <h3>Termos de Uso</h3>
+            <p>
+              Ao utilizar o sistema, o cidadao declara que as informacoes enviadas sao
+              verdadeiras, autoriza o tratamento necessario para andamento da denuncia e
+              reconhece que comunicacoes comerciais ou institucionais dependem de
+              consentimento especifico.
+            </p>
+          </section>
+
+          <section class="about-development-footer" aria-label="Desenvolvimento">
+            <strong>Desenvolvimento</strong>
+            <img src="./assets/lima-tecnologia-logo.png" alt="LIMA Tecnologia da Informacao" />
+            <span>Direitos autorais: 2026. Todos os direitos reservados.</span>
+          </section>
+        </article>
+      </section>
+    </main>
+
+    <script src="./data/uberaba-neighborhoods.js"></script>
+  <script src="./app.js?v=20260713-erp-article-publication"></script>
+  </body>
+</html>

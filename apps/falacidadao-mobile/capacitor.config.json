@@ -1,0 +1,15 @@
+{
+  "appId": "br.com.jornaldeuberaba.falacidadao",
+  "appName": "Fala Cidadao",
+  "webDir": "../falacidadao-commercial-reference",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 3000,
+      "backgroundColor": "#ffffff",
+      "showSpinner": false
+    }
+  }
+}

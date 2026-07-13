@@ -1,0 +1,14 @@
+{
+  "name": "@falacidadao/api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API local do Fala Cidadao com autenticacao, persistencia e endpoints administrativos.",
+  "scripts": {
+    "db:migrate": "node scripts/migrate-postgres.js",
+    "start": "node src/server.js",
+    "test": "node ../../tests/api-smoke.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

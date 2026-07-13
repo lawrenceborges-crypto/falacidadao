@@ -1,0 +1,349 @@
+openapi: 3.0.3
+info:
+  title: FalaCidadao - Publicidade, Dashboard e LGPD
+  version: 0.1.0
+paths:
+  /advertisements/serve:
+    get:
+      summary: Retorna anuncio ativo para uma tela/posicao do app
+      parameters:
+        - in: query
+          name: screen
+          required: true
+          schema:
+            type: string
+            enum: [splash, citizen_home, signup_login, new_report, media_upload, protocol_generated, report_tracking]
+        - in: query
+          name: position
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Anuncio encontrado ou resposta vazia
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvertisementServeResponse"
+  /advertisements/{id}/impressions:
+    post:
+      summary: Registra impressao de anuncio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvertisementEventRequest"
+      responses:
+        "202":
+          description: Impressao registrada
+  /advertisements/{id}/clicks:
+    post:
+      summary: Registra clique de anuncio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvertisementEventRequest"
+      responses:
+        "202":
+          description: Clique registrado
+  /admin/advertisements:
+    get:
+      summary: Lista anuncios para painel comercial
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, paused, ended]
+      responses:
+        "200":
+          description: Lista de anuncios
+    post:
+      summary: Cadastra anuncio
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvertisementCreateRequest"
+      responses:
+        "201":
+          description: Anuncio criado
+  /admin/advertisements/{id}:
+    patch:
+      summary: Edita anuncio
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Anuncio atualizado
+  /admin/dashboard/summary:
+    get:
+      summary: Indicadores estrategicos do Jornal de Uberaba
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: from
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: to
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Indicadores agregados
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /users/me/marketing-consents:
+    get:
+      summary: Consulta consentimentos do cidadao
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Consentimentos atuais
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketingConsents"
+    put:
+      summary: Atualiza consentimentos do cidadao
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketingConsents"
+      responses:
+        "200":
+          description: Consentimentos atualizados
+  /auth/register:
+    post:
+      summary: Inicia cadastro do cidadao
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Cadastro iniciado
+  /auth/terms/accept:
+    post:
+      summary: Registra aceite dos termos e politica de privacidade
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Termos aceitos
+  /auth/email-confirmation/send:
+    post:
+      summary: Envia codigo de confirmacao de e-mail
+      security:
+        - bearerAuth: []
+      responses:
+        "202":
+          description: Codigo enviado
+  /auth/email-confirmation/confirm:
+    post:
+      summary: Confirma codigo de 4 numeros e ativa conta quando valido
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  minLength: 4
+                  maxLength: 4
+                  pattern: "^[0-9]{4}$"
+      responses:
+        "200":
+          description: E-mail confirmado
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    AdvertisementServeResponse:
+      type: object
+      nullable: true
+      properties:
+        id:
+          type: string
+          format: uuid
+        advertiserName:
+          type: string
+        campaignTitle:
+          type: string
+        imageUrl:
+          type: string
+        destinationUrl:
+          type: string
+          nullable: true
+        type:
+          type: string
+        position:
+          type: string
+        screen:
+          type: string
+    AdvertisementEventRequest:
+      type: object
+      properties:
+        eventKey:
+          type: string
+        anonymousSessionId:
+          type: string
+        positionId:
+          type: string
+          format: uuid
+    AdvertisementCreateRequest:
+      type: object
+      required: [advertiserName, campaignTitle, imageUrl, startsAt, endsAt, positionId, type, status]
+      properties:
+        advertiserName:
+          type: string
+        campaignTitle:
+          type: string
+        imageUrl:
+          type: string
+        destinationUrl:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        positionId:
+          type: string
+          format: uuid
+        type:
+          type: string
+        status:
+          type: string
+          enum: [active, paused, ended]
+    DashboardSummary:
+      type: object
+      properties:
+        appDownloads:
+          type: integer
+        registeredUsers:
+          type: integer
+        reportsByMonth:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricItem"
+        reportsByStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricItem"
+        reportsByCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricItem"
+        reportsByNeighborhood:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricItem"
+        resolvedReports:
+          type: integer
+        openReports:
+          type: integer
+        waitingResponseReports:
+          type: integer
+        topAdvertisementsByImpressions:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricItem"
+        topAdvertisementsByClicks:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricItem"
+    MetricItem:
+      type: object
+      properties:
+        label:
+          type: string
+        value:
+          type: number
+    MarketingConsents:
+      type: object
+      required: [acceptedTerms, acceptedPrivacyPolicy]
+      properties:
+        acceptedTerms:
+          type: boolean
+        acceptedPrivacyPolicy:
+          type: boolean
+        allowEmailCommunications:
+          type: boolean
+        allowWhatsappMessages:
+          type: boolean
+        allowReportUpdates:
+          type: boolean
+        allowCampaignsNewsInstitutional:
+          type: boolean
+    RegisterRequest:
+      type: object
+      required: [fullName, birthDate, email, whatsapp, password, passwordConfirmation]
+      properties:
+        fullName:
+          type: string
+        birthDate:
+          type: string
+          format: date
+        email:
+          type: string
+          format: email
+        whatsapp:
+          type: string
+        password:
+          type: string
+          format: password
+        passwordConfirmation:
+          type: string
+          format: password

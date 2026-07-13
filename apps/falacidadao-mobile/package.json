@@ -1,0 +1,24 @@
+{
+  "name": "falacidadao-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pacote mobile do Fala Cidadao para Android e iPhone.",
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios",
+    "build:android:debug": "cd android && gradlew.bat assembleDebug",
+    "build:android:release": "cd android && gradlew.bat assembleRelease",
+    "bundle:android:release": "cd android && gradlew.bat bundleRelease",
+    "add:android": "npx cap add android",
+    "add:ios": "npx cap add ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
+    "@capacitor/ios": "^8.4.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.4.1"
+  }
+}

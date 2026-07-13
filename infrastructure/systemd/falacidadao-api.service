@@ -1,0 +1,16 @@
+[Unit]
+Description=Fala Cidadao API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/falacidadao
+EnvironmentFile=/opt/falacidadao/.env
+ExecStart=/usr/bin/node apps/api/src/server.js
+Restart=always
+RestartSec=5
+User=falacidadao
+Group=falacidadao
+
+[Install]
+WantedBy=multi-user.target
