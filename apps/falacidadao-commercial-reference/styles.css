@@ -531,6 +531,16 @@ body.admin-mode main > .view.active {
   gap: 10px;
 }
 
+.citizen-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.citizen-detail-actions button {
+  flex: 1 1 240px;
+}
+
 .report-detail-list {
   display: grid;
   gap: 12px;
