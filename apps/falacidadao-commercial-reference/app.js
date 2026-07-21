@@ -4,6 +4,7 @@ const API_BASE_URL =
   window.localStorage.getItem("falacidadaoApiBaseUrl") ||
   window.FALACIDADAO_CONFIG?.apiBaseUrl ||
   FALLBACK_API_BASE_URL;
+const IS_LOCAL_ENVIRONMENT = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
 const apiSessionId = window.localStorage.getItem("falacidadaoApiSessionId") || crypto.randomUUID();
 window.localStorage.setItem("falacidadaoApiSessionId", apiSessionId);
 
@@ -337,7 +338,7 @@ const marketingConsents = {
   allowCampaignsNewsInstitutional: false,
   allowOpinionSurveys: false,
   allowAppNotifications: false,
-  updatedAt: "preferencias iniciais do prototipo"
+  updatedAt: "preferencias iniciais registradas"
 };
 
 function isCitizenLoggedIn() {
@@ -407,7 +408,7 @@ function showDemoEmailCode(code) {
     return;
   }
 
-  note.textContent = `Modo offline/local: use o codigo ${code}.`;
+  note.textContent = `Codigo de teste local: ${code}.`;
   note.classList.remove("hidden");
   document.querySelectorAll("[data-code-input]").forEach((input, index) => {
     input.value = String(code)[index] || "";
@@ -451,7 +452,7 @@ function applyConfirmationEmailResult(emailResult, fallbackCode = "") {
   pendingCitizenConfirmationCode = demoCodeValue;
   startConfirmationTimer(emailResult?.expiresAt || new Date(Date.now() + 15 * 60 * 1000).toISOString());
   clearCodeInputs();
-  showDemoEmailCode(demoCodeValue);
+  showDemoEmailCode(IS_LOCAL_ENVIRONMENT ? demoCodeValue : "");
   return demoCodeValue;
 }
 
@@ -1133,7 +1134,7 @@ async function generateErpArticle() {
 
   try {
     let article;
-    if (currentAdminToken && currentAdminToken !== "local-demo-admin-token") {
+    if (currentAdminToken && currentAdminToken !== "local-admin-session-token") {
       const result = await apiRequest(`/admin/reports/${encodeURIComponent(selectedErpReport.protocol)}/generate-article`, {
         method: "POST",
         headers: { Authorization: `Bearer ${currentAdminToken}` },
@@ -1335,7 +1336,7 @@ function handleErpEmailSubmit(event) {
 
 function registerInboundEmailReply(report, from, message) {
   if (!report) return;
-  const replyFrom = from || "destinatario@exemplo.com";
+  const replyFrom = from || "destinatario informado";
   const replyMessage = message || "Manifestacao recebida por e-mail e anexada automaticamente ao historico da denuncia.";
 
   report.status = "Aguardando JU";
@@ -1624,7 +1625,8 @@ function normalizeCitizenReport(report) {
 
 function mergeCitizenReports(reports) {
   const merged = new Map();
-  [...citizenPanelDemoReports, ...reports.map(normalizeCitizenReport)].forEach((report) => {
+  const baseReports = IS_LOCAL_ENVIRONMENT ? citizenPanelDemoReports : [];
+  [...baseReports, ...reports.map(normalizeCitizenReport)].forEach((report) => {
     merged.set(report.protocol, normalizeCitizenReport(report));
   });
   return [...merged.values()];
@@ -1996,8 +1998,8 @@ async function handleCitizenSignup(formElement) {
       window.localStorage.setItem("falacidadaoPendingCitizenToken", pendingCitizenConfirmationToken);
     }
     const demoCodeValue = applyConfirmationEmailResult(result.email);
-    if (demoCodeValue) {
-      alert(`Modo offline/local: o codigo de confirmacao e ${demoCodeValue}. Ele tambem ficou preenchido na tela.`);
+    if (demoCodeValue && IS_LOCAL_ENVIRONMENT) {
+      alert(`Codigo de teste local: ${demoCodeValue}. Ele tambem ficou preenchido na tela.`);
       return;
     }
     alert("Codigo de confirmacao enviado para o e-mail informado.");
@@ -2011,9 +2013,13 @@ async function handleCitizenSignup(formElement) {
     }
   }
 
-  const localCode = generateLocalConfirmationCode();
-  applyConfirmationEmailResult(null, localCode);
-  alert(`Modo offline/local: use o codigo ${localCode}. Ele tambem ficou preenchido na tela.`);
+  if (IS_LOCAL_ENVIRONMENT) {
+    const localCode = generateLocalConfirmationCode();
+    applyConfirmationEmailResult(null, localCode);
+    alert(`Codigo de teste local: ${localCode}. Ele tambem ficou preenchido na tela.`);
+    return;
+  }
+  alert("Nao foi possivel enviar o codigo de confirmacao pela API. Tente novamente em instantes.");
 }
 
 async function handleResendEmailCode() {
@@ -2029,7 +2035,7 @@ async function handleResendEmailCode() {
         headers: { Authorization: `Bearer ${pendingCitizenConfirmationToken}` }
       });
       const demoCodeValue = applyConfirmationEmailResult(result.email);
-      alert(demoCodeValue
+      alert(demoCodeValue && IS_LOCAL_ENVIRONMENT
         ? `Novo codigo gerado: ${demoCodeValue}. O codigo anterior nao vale mais.`
         : "Novo codigo enviado para o e-mail informado. O codigo anterior nao vale mais.");
       return;
@@ -2039,9 +2045,13 @@ async function handleResendEmailCode() {
     }
   }
 
-  const localCode = generateLocalConfirmationCode();
-  applyConfirmationEmailResult(null, localCode);
-  alert(`Novo codigo gerado: ${localCode}. O codigo anterior nao vale mais.`);
+  if (IS_LOCAL_ENVIRONMENT) {
+    const localCode = generateLocalConfirmationCode();
+    applyConfirmationEmailResult(null, localCode);
+    alert(`Novo codigo gerado: ${localCode}. O codigo anterior nao vale mais.`);
+    return;
+  }
+  alert("Nao foi possivel gerar um novo codigo agora. Tente novamente em instantes.");
 }
 
 document.querySelector("#erp-search").addEventListener("input", () => {
@@ -2098,7 +2108,8 @@ async function handleErpActionSubmit() {
         })
       });
     } catch {
-      alert("API indisponivel para salvar a resposta da denuncia. A continuidade ficou local nesta demonstracao.");
+      alert("API indisponivel para salvar a resposta da denuncia. Tente novamente em instantes.");
+      return;
     }
   }
   if (!reportConversations[selectedErpReport.protocol]) {
@@ -2111,7 +2122,7 @@ async function handleErpActionSubmit() {
   });
   showErpReport(selectedErpReport);
   renderErpReports();
-  alert("Resposta e continuidade da conversa salvas no ERP demonstrativo.");
+  alert("Resposta e continuidade da conversa salvas no ERP.");
 }
 
 document.querySelector("#citizen-reply-form").addEventListener("submit", (event) => {
@@ -2149,7 +2160,8 @@ async function handleCitizenReplySubmit() {
         body: JSON.stringify({ message: text })
       });
     } catch {
-      alert("API indisponivel para salvar a resposta. A mensagem ficou local nesta demonstracao.");
+      alert("API indisponivel para salvar a resposta. Tente novamente em instantes.");
+      return;
     }
   }
 
@@ -2217,7 +2229,10 @@ async function handleAdminLogin(formElement) {
     void loadErpReportsFromApi().catch(() => {});
     return;
   } catch {
-    // Fallback local apenas para manter a demonstracao funcional sem o servico API.
+    if (!IS_LOCAL_ENVIRONMENT) {
+      alert("Nao foi possivel validar o login na API. Tente novamente em instantes.");
+      return;
+    }
   }
 
   const user = adminUsers.find((item) => item.email.toLowerCase() === email);
@@ -2235,7 +2250,7 @@ async function handleAdminLogin(formElement) {
   const permissions =
     accessProfilePermissions[user.profile] || "permissao administrativa configurada";
   currentAdminUser = user;
-  currentAdminToken = "local-demo-admin-token";
+  currentAdminToken = "local-admin-session-token";
   window.localStorage.setItem("falacidadaoAdminToken", currentAdminToken);
   alert(`Login validado para ${email}. Permissao: ${user.profile}. ${permissions}.`);
   formElement.reset();
@@ -2271,7 +2286,7 @@ document.querySelector("#admin-user-form").addEventListener("submit", (event) =>
   });
   event.currentTarget.reset();
   renderAdminUsers();
-  alert("Usuario cadastrado no modulo administrativo demonstrativo.");
+  alert("Usuario cadastrado no modulo administrativo.");
 });
 
 document.querySelector("#password-recovery-form").addEventListener("submit", (event) => {
@@ -2294,7 +2309,7 @@ document.querySelector("#password-recovery-form").addEventListener("submit", (ev
 
   user.password = newPassword;
   event.currentTarget.reset();
-  alert("Senha alterada com sucesso no prototipo demonstrativo.");
+  alert("Senha alterada com sucesso.");
   showView("users");
 });
 
@@ -2418,7 +2433,8 @@ document.querySelector("#ad-form").addEventListener("submit", async (event) => {
       });
     } catch {
       advertisements.push(adPayload);
-      alert("API indisponivel para persistir o anuncio. O registro ficou local nesta demonstracao.");
+      alert("API indisponivel para persistir o anuncio. Tente novamente em instantes.");
+      return;
     }
   } else {
     advertisements.push(adPayload);
@@ -2455,11 +2471,12 @@ async function handleConsentSubmit(formElement) {
         body: JSON.stringify(marketingConsents)
       });
     } catch {
-      alert("API indisponivel para salvar LGPD. As preferencias ficaram locais nesta demonstracao.");
+      alert("API indisponivel para salvar LGPD. Tente novamente em instantes.");
+      return;
     }
   }
   renderConsentPreferences();
-  alert("Preferencias LGPD atualizadas no prototipo demonstrativo.");
+  alert("Preferencias LGPD atualizadas.");
 }
 
 document.querySelector("#email-confirmation-form").addEventListener("submit", (event) => {
