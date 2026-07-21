@@ -303,12 +303,18 @@ body.admin-mode main > .view.active {
   font-weight: 800;
 }
 
+.download-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 16px;
+}
+
 .download-app-button {
   width: fit-content;
   min-height: 44px;
   border-radius: 8px;
   padding: 12px 18px;
-  margin: 4px 0 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -320,6 +326,14 @@ body.admin-mode main > .view.active {
 
 .download-app-button:hover {
   background: #b90010;
+}
+
+.download-app-button-secondary {
+  background: #111111;
+}
+
+.download-app-button-secondary:hover {
+  background: #333333;
 }
 
 .access-actions {
