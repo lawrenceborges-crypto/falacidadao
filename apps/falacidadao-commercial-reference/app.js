@@ -1,5 +1,5 @@
 const FALACIDADAO_PUBLIC_DOWNLOAD_URL = "https://www.jornaldeuberaba.com.br/pagina/26/falacidadao";
-const FALLBACK_API_BASE_URL = "http://localhost:3001";
+const FALLBACK_API_BASE_URL = "https://falacidadao-api-831689792915.southamerica-east1.run.app";
 const API_BASE_URL =
   window.localStorage.getItem("falacidadaoApiBaseUrl") ||
   window.FALACIDADAO_CONFIG?.apiBaseUrl ||
@@ -2663,8 +2663,8 @@ document.querySelector("#send-report-button").addEventListener("click", async ()
       alert(`Denuncia registrada com sucesso. Protocolo: ${report.protocol}. Anexos enviados: ${uploadedAttachments.length}.`);
       showView("report-detail");
       return;
-    } catch {
-      alert("API indisponivel para registrar a denuncia. Tente novamente em instantes.");
+    } catch (error) {
+      alert(`API indisponivel para registrar a denuncia: ${error.message || "erro desconhecido"}. Tente novamente em instantes.`);
       return;
     }
   }

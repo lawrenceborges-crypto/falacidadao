@@ -4,6 +4,7 @@ const os = require("os");
 const path = require("path");
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "falacidadao-api-"));
+process.env.DATABASE_URL = "";
 process.env.FALACIDADAO_DB_PATH = path.join(tempDir, "db.json");
 process.env.PORT = "0";
 
