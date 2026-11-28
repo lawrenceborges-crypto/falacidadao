@@ -7,6 +7,8 @@ const { loadEnvFile } = require("./env");
 loadEnvFile();
 const { corsOrigin, validateRuntimeConfig } = require("./config");
 const { sendEmailConfirmation } = require("./email-service");
+const { handleFieldRoutes } = require("./field-ingest");
+const { jsonFieldRepository, pgFieldRepository } = require("./field-repository");
 
 const PORT = Number(process.env.PORT || 3001);
 const DB_PATH = process.env.FALACIDADAO_DB_PATH || path.resolve(__dirname, "..", "data", "db.json");
@@ -24,6 +26,7 @@ const TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
 const EMAIL_CONFIRMATION_TTL_MS = 15 * 60 * 1000;
 const MAX_JSON_BODY_BYTES = Number(process.env.FALACIDADAO_MAX_JSON_BODY_BYTES || 16 * 1024 * 1024);
 const MAX_ATTACHMENT_BYTES = Number(process.env.FALACIDADAO_MAX_ATTACHMENT_BYTES || 8 * 1024 * 1024);
+const MAX_FIELD_MEDIA_BYTES = Number(process.env.FALACIDADAO_FIELD_MAX_MEDIA_BYTES || MAX_ATTACHMENT_BYTES);
 let postgresPool = null;
 
 const allowedAttachmentMimeTypes = new Set([
@@ -39,7 +42,7 @@ const accessProfilePermissions = {
   commercial: ["ads:read", "ads:write", "metrics:commercial"],
   marketing: ["campaigns:write", "consents:read", "segments:read"],
   bi_management: ["dashboard:read", "reports:aggregate"],
-  journalism: ["reports:read", "reports:write"],
+  journalism: ["reports:read", "reports:write", "field:read", "field:write"],
   general_admin: ["*"]
 };
 
@@ -56,7 +59,7 @@ function jsonResponse(response, statusCode, payload) {
     "Content-Type": "application/json; charset=utf-8",
     "Access-Control-Allow-Origin": corsOrigin(),
     "Vary": "Origin",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Device-Key",
     "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,OPTIONS"
   });
   response.end(JSON.stringify(payload));
@@ -366,7 +369,10 @@ function attachmentObjectKey(reportId, attachmentId, originalName, mimeType) {
 }
 
 async function storeAttachmentObject(reportId, attachmentId, originalName, mimeType, buffer) {
-  const objectKey = attachmentObjectKey(reportId, attachmentId, originalName, mimeType);
+  return storeObject(attachmentObjectKey(reportId, attachmentId, originalName, mimeType), mimeType, buffer);
+}
+
+async function storeObject(objectKey, mimeType, buffer) {
   if (STORAGE_PROVIDER === "s3") {
     await s3Request("PUT", objectKey, { body: buffer, contentType: mimeType });
     return { provider: "s3", storagePath: objectKey };
@@ -708,8 +714,11 @@ function isValidArticle(article) {
 }
 
 async function generateArticleWithAi(report) {
-  const prompt = articlePrompt(report);
+  return (await requestAiArticle(articlePrompt(report))) || localArticleDraft(report);
+}
 
+// Tenta os provedores de IA configurados, em ordem. Retorna null se nenhum responder com JSON valido.
+async function requestAiArticle(prompt) {
   try {
     if (process.env.OPENAI_API_KEY && typeof fetch === "function") {
       const aiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -768,10 +777,29 @@ async function generateArticleWithAi(report) {
       }
     }
   } catch {
-    return localArticleDraft(report);
+    return null;
   }
 
-  return localArticleDraft(report);
+  return null;
+}
+
+function auditLog(event, data) {
+  console.log(JSON.stringify({ level: "info", audit: true, event, ...data, at: new Date().toISOString() }));
+}
+
+function fieldRouteContext(repo, requireFn) {
+  return {
+    repo,
+    readBody,
+    json: jsonResponse,
+    requirePermission: requireFn,
+    storeObject,
+    readObject: attachmentBinary,
+    sendBinary: binaryBufferResponse,
+    generateDraft: requestAiArticle,
+    maxMediaBytes: MAX_FIELD_MEDIA_BYTES,
+    log: auditLog
+  };
 }
 
 function canAccessReport(user, report) {
@@ -826,6 +854,9 @@ async function requirePgPermission(request, response, permission) {
 }
 
 async function routePostgres(request, response, url, pathName) {
+  const fieldContext = fieldRouteContext(pgFieldRepository({ query: pgQuery }), requirePgPermission);
+  if (await handleFieldRoutes(request, response, pathName, fieldContext)) return true;
+
   if (request.method === "GET" && pathName === "/health") {
     await pgQuery("SELECT 1");
     jsonResponse(response, 200, { status: "ok", db: "postgres", time: new Date().toISOString() });
@@ -1429,6 +1460,12 @@ async function route(request, response) {
       jsonResponse(response, 200, { status: "ok", db: fs.existsSync(DB_PATH), time: new Date().toISOString() });
       return;
     }
+
+    const fieldContext = fieldRouteContext(
+      jsonFieldRepository({ loadDb, saveDb }),
+      async (req, res, permission) => requirePermission(req, res, loadDb(), permission)
+    );
+    if (await handleFieldRoutes(request, response, pathName, fieldContext)) return;
 
     if (request.method === "POST" && pathName === "/auth/login") {
       const body = await readBody(request);

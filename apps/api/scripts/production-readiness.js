@@ -14,7 +14,9 @@ const requiredTables = [
   "api_advertisement_clicks",
   "api_reports",
   "api_report_messages",
-  "api_report_attachments"
+  "api_report_attachments",
+  "api_field_devices",
+  "api_field_items"
 ];
 
 async function checkDatabase() {

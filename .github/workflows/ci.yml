@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Testes (JSON local e configuracao)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+
+      - name: Instalar dependencias da API
+        run: npm ci --prefix apps/api
+
+      - name: Auditoria local, API smoke e pautas de campo
+        run: npm test
+
+      - name: Configuracao de storage, operacao e deploy
+        run: |
+          node tests/storage-config-smoke.js
+          node tests/ops-config-smoke.js
+          node tests/deploy-readiness-smoke.js
+          node tests/store-submission-readiness.js
+          node tests/offline-readiness.js
+
+  postgres:
+    name: Testes com PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: falacidadao
+          POSTGRES_USER: falacidadao
+          POSTGRES_PASSWORD: falacidadao_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U falacidadao -d falacidadao"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://falacidadao:falacidadao_ci_password@localhost:5432/falacidadao
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+
+      - name: Instalar dependencias da API
+        run: npm ci --prefix apps/api
+
+      - name: Aplicar migration
+        run: node apps/api/scripts/migrate-postgres.js
+
+      - name: Smoke tests PostgreSQL
+        run: |
+          node tests/api-postgres-smoke.js
+          node tests/api-permissions-smoke.js
+          node tests/api-reports-smoke.js
+          node tests/api-attachments-smoke.js
+          node tests/email-smtp-smoke.js
+          node tests/frontend-api-flow-smoke.js
+
+      - name: Pautas de campo em PostgreSQL
+        env:
+          FIELD_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: node tests/field-ingest-smoke.js

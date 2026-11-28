@@ -88,3 +88,11 @@ npm run api
 ```
 
 Em producao, rode a API por um servico permanente, como o modelo `systemd`, e publique HTTPS por um proxy, como o modelo `nginx`.
+
+## Pautas de campo (dispositivos de reportagem)
+
+Ingestao de notas, fotos, audios e videos enviados por smartphones de reportagem (piloto: Galaxy S26 com Modes and Routines + Tasker), com fila editorial, rascunho por IA e revisao humana.
+
+- Codigo: `src/field-ingest.js` (rotas e regras) e `src/field-repository.js` (JSON/PostgreSQL)
+- Teste: `npm run test:field`
+- Guia completo: `docs/AUTOMACAO-GALAXY-S26.md`

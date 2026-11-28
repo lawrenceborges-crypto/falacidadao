@@ -126,3 +126,50 @@ CREATE INDEX IF NOT EXISTS idx_api_report_messages_report_date
 
 CREATE INDEX IF NOT EXISTS idx_api_report_attachments_report_date
   ON api_report_attachments (report_id, created_at ASC);
+
+-- Pautas de campo: dispositivos de reportagem (ex.: Galaxy S26 com Tasker/MacroDroid)
+-- e itens capturados em campo (notas, fotos, audios, videos).
+CREATE TABLE IF NOT EXISTS api_field_devices (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES api_users(id) ON DELETE CASCADE,
+  label TEXT NOT NULL,
+  key_hash TEXT NOT NULL UNIQUE,
+  key_prefix TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  last_seen_at TIMESTAMPTZ,
+  created_by UUID REFERENCES api_users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  revoked_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS api_field_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  device_id UUID NOT NULL REFERENCES api_field_devices(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES api_users(id) ON DELETE SET NULL,
+  client_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  text TEXT NOT NULL DEFAULT '',
+  transcript TEXT NOT NULL DEFAULT '',
+  captured_at TIMESTAMPTZ NOT NULL,
+  latitude DOUBLE PRECISION,
+  longitude DOUBLE PRECISION,
+  accuracy_m DOUBLE PRECISION,
+  location_label TEXT NOT NULL DEFAULT '',
+  original_name TEXT,
+  mime_type TEXT,
+  size_bytes BIGINT NOT NULL DEFAULT 0,
+  storage_path TEXT,
+  storage_provider TEXT,
+  status TEXT NOT NULL DEFAULT 'received',
+  draft JSONB,
+  reviewed_by UUID REFERENCES api_users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (device_id, client_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_api_field_items_status_date
+  ON api_field_items (status, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_api_field_devices_user
+  ON api_field_devices (user_id);
