@@ -14,7 +14,7 @@
     "offline:start": "node tests/offline-start.js",
     "offline:test": "node tests/offline-readiness.js",
     "test:db": "node tests/postgres-readiness.js",
-    "test": "node tests/audit-local.js && node tests/api-smoke.js",
+    "test": "node tests/audit-local.js && node tests/api-smoke.js && node tests/field-ingest-smoke.js",
     "test:prototype": "node tests/audit-local.js",
     "test:api": "node tests/api-smoke.js",
     "test:api:pg": "set DATABASE_URL=postgres://falacidadao:falacidadao_local_password@localhost:5433/falacidadao&& node tests/api-postgres-smoke.js",
@@ -28,6 +28,7 @@
     "test:frontend": "set DATABASE_URL=postgres://falacidadao:falacidadao_local_password@localhost:5433/falacidadao&& node tests/frontend-api-flow-smoke.js",
     "test:mobile:release": "node tests/mobile-release-readiness.js",
     "test:store": "node tests/store-submission-readiness.js",
-    "start": "node tests/static-server.js"
+    "start": "node tests/static-server.js",
+    "test:field": "node tests/field-ingest-smoke.js"
   }
 }
